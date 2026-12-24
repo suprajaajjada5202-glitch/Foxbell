@@ -1671,7 +1671,7 @@
     .nav .nav-links a:not(.btn) { font-size: 15px; padding: 9px 16px; }
   }
   @media (max-height: 760px) {
-    .menu-links a { padding: 11px 0; font-size: clamp(26px, 8vw, 36px); }
+    .menu-links a { padding: 11px 20px; font-size: clamp(24px, 7vw, 32px); }
   }
 
   /* ---------- Inside the app, v2: tabs + phone + call-out ---------- */

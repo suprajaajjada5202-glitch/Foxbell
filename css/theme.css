@@ -296,7 +296,7 @@ main > section#hit-top { padding: 0; }
 
 /* The Foxbell mark, repeated: on every section label and as a faint mark in the dark areas */
 .eyebrow::before { content: ""; display: inline-block; width: 14px; height: 16px; margin-right: 7px; vertical-align: -3px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-30%20-81%20228%20257%22%3E%3Cg%20transform%3D%22rotate%28-6%2095%2062%29%22%3E%3Cpath%20d%3D%22M0%20110%20L0%20-70%20L62%200%20L96%200%20L156%20-70%20L190%206%20L190%20110%20Q190%20124%20176%20124%20L14%20124%20Q0%20124%200%20110%20Z%22%20fill%3D%22%23111111%22%20stroke%3D%22%23111111%22%20stroke-width%3D%2214%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M54.1%2060.4%20L85.2%2091.5%20L137.6%2037.4%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%2222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
-.close-bar::after, .app-top::after, .hit-hero::after, .faq-dark::after { content: ""; position: absolute; pointer-events: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-30%20-81%20228%20257%22%3E%3Cg%20transform%3D%22rotate%28-6%2095%2062%29%22%3E%3Cpath%20d%3D%22M0%20110%20L0%20-70%20L62%200%20L96%200%20L156%20-70%20L190%206%20L190%20110%20Q190%20124%20176%20124%20L14%20124%20Q0%20124%200%20110%20Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%2214%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M54.1%2060.4%20L85.2%2091.5%20L137.6%2037.4%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%2222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; opacity: .06; }
+.close-bar::after, .app-top::after, .hit-hero::after, .faq-dark::after { content: ""; position: absolute; pointer-events: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-30%20-81%20228%20257%22%3E%3Cg%20transform%3D%22rotate%28-6%2095%2062%29%22%3E%3Cpath%20d%3D%22M0%20110%20L0%20-70%20L62%200%20L96%200%20L156%20-70%20L190%206%20L190%20110%20Q190%20124%20176%20124%20L14%20124%20Q0%20124%200%20110%20Z%22%20fill%3D%22%23C6A15B%22%20stroke%3D%22%23C6A15B%22%20stroke-width%3D%2214%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M54.1%2060.4%20L85.2%2091.5%20L137.6%2037.4%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%2222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; opacity: .1; }
 .faq-dark { position: relative; overflow: hidden; }
 .close-bar::after { width: 250px; height: 282px; left: 38%; bottom: -70px; z-index: -1; }
 .app-top::after, .hit-hero::after { width: 300px; height: 338px; left: -60px; bottom: -70px; }
@@ -341,3 +341,44 @@ main > section.close { padding: 64px 0; }
   .as-photos img { height: 100%; aspect-ratio: auto; }
   .as-copy .more-row { margin-bottom: 0; }
 }
+
+/* Phones and tablets: bottom tab bar in place of the full-screen menu */
+.mtabs { display: none; }
+@media (max-width: 980px) {
+  .nav .burger, .nav .menu { display: none; }
+  .mtabs { position: fixed; inset: auto 0 0 0; z-index: 60; display: grid; grid-template-columns: repeat(5, 1fr); background: #111111; border-top: 1px solid rgba(255,255,255,.12); padding-bottom: env(safe-area-inset-bottom); }
+  .mt { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 60px; color: #A19E96; font-size: 11.5px; font-weight: 600; line-height: 1; text-decoration: none; cursor: pointer; list-style: none; }
+  .mt::-webkit-details-marker { display: none; }
+  .mt svg { width: 22px; height: 22px; }
+  .mt[aria-current], .mt.is-on, .mt-more[open] > .mt { color: var(--gold); }
+  .mt[aria-current]::before, .mt.is-on::before { content: ""; position: absolute; top: -1px; width: 34px; height: 3px; border-radius: 0 0 3px 3px; background: var(--gold); }
+  .mt-sheet { position: absolute; right: 8px; bottom: calc(68px + env(safe-area-inset-bottom)); display: grid; min-width: 170px; padding: 6px; border-radius: 14px; background: #1C1C1C; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 18px 40px -14px rgba(0,0,0,.6); }
+  .mt-sheet a { padding: 11px 14px; border-radius: 9px; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none; }
+  .mt-sheet a[aria-current] { color: var(--gold); background: rgba(255,255,255,.07); }
+  body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); background: #111111; }
+  main { background: var(--paper); }
+}
+
+/* Phone footer: three short columns, tighter spacing */
+@media (max-width: 720px) {
+  .footer .f-main { padding: 44px 0 28px; gap: 32px; }
+  .footer .f-brand { gap: 12px; }
+  .footer .f-brand .f-tag { font-size: 22px; margin-top: 4px; }
+  .footer .f-brand .f-sub { font-size: 14px; }
+  .footer .f-apps .avail { flex-wrap: nowrap; gap: 8px; }
+  .footer .f-apps .os { padding-left: 10px; padding-right: 10px; font-size: 12px; white-space: nowrap; }
+  .footer .f-cols { grid-template-columns: 1.15fr 1fr .95fr; gap: 0 12px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.1); }
+  .footer .f-cols > .f-col:last-child { grid-column: auto; }
+  .footer .f-col ul { gap: 0; }
+  .footer .f-col a { font-size: 13px; padding: 7px 0; white-space: nowrap; }
+  .footer .f-col .f-h { font-size: 13px; }
+}
+
+/* The fox in the header and footer logo is gold, like the bell */
+.brandlock path[fill="#EFF0F2"], .footbrand path[fill="#EFF0F2"] { fill: var(--gold); stroke: var(--gold); }
+.brandlock rect, .footbrand rect { fill: #7A6436; }
+
+/* Big footer word: "fox" takes the same shade as "bell" */
+.footer .f-mark span { background: linear-gradient(180deg, rgba(255,255,255,.2) 0%, rgba(255,255,255,.12) 60%, rgba(255,255,255,.06) 100%); -webkit-background-clip: text; background-clip: text; }
+/* solid shades, so the glow behind the footer cannot brighten one side */
+.footer .f-mark span { background-image: linear-gradient(180deg, #454545 0%, #343434 60%, #272727 100%); }
