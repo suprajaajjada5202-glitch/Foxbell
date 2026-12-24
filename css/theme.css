@@ -374,9 +374,6 @@ main > section.close { padding: 64px 0; }
   .footer .f-col .f-h { font-size: 13px; }
 }
 
-/* The fox in the header and footer logo is gold, like the bell */
-.brandlock path[fill="#EFF0F2"], .footbrand path[fill="#EFF0F2"] { fill: var(--gold); stroke: var(--gold); }
-.brandlock rect, .footbrand rect { fill: #7A6436; }
 
 /* Big footer word: "fox" takes the same shade as "bell" */
 .footer .f-mark span { background: linear-gradient(180deg, rgba(255,255,255,.2) 0%, rgba(255,255,255,.12) 60%, rgba(255,255,255,.06) 100%); -webkit-background-clip: text; background-clip: text; }
