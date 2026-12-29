@@ -21,6 +21,47 @@
     if (ft && root.classList.contains("js") && "IntersectionObserver" in window) new IntersectionObserver(([e]) => ft.classList.toggle("f-in", e.isIntersecting), { threshold: 0.05 }).observe(ft);
   })();
 
+  // ---- Phone sections: play in when reached, and again after leaving the screen ----
+  (() => {
+    if (!root.classList.contains("js") || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.intersectionRatio >= 0.15) e.target.classList.add("pk-in");
+      else if (!e.isIntersecting) e.target.classList.remove("pk-in");
+    }), { threshold: [0, 0.15] });
+    document.querySelectorAll(".peek").forEach((sec) => {
+      sec.querySelectorAll(".peek-list li, .more-row").forEach((el, i) => el.style.setProperty("--n", i));
+      sec.querySelectorAll(".ts-scr").forEach((scr) => [...scr.children].forEach((el, i) => el.style.setProperty("--n", i)));
+      io.observe(sec);
+    });
+  })();
+
+  // ---- About spotlight: the points take turns, each lighting up its part of the phone ----
+  (() => {
+    const sec = document.querySelector(".pk-spot");
+    if (!sec) return;
+    const items = [...sec.querySelectorAll(".peek-list li")];
+    let at = 0, timer = 0, picked = false;
+    const show = (i) => {
+      at = i; sec.dataset.spot = i;
+      items.forEach((li, k) => { li.classList.toggle("on", k === i); li.setAttribute("aria-pressed", k === i); });
+    };
+    const stop = () => { clearInterval(timer); timer = 0; sec.classList.remove("auto"); };
+    items.forEach((li, i) => {
+      li.tabIndex = 0; li.setAttribute("role", "button");
+      const pick = () => { picked = true; stop(); show(i); };
+      li.addEventListener("click", pick);
+      li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    });
+    show(0);
+    if (reduce || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver(([e]) => {
+      stop();
+      if (!e.isIntersecting || picked) return;
+      show(0); sec.classList.add("auto");
+      timer = setInterval(() => show((at + 1) % items.length), 3000);
+    }, { threshold: 0.3 }).observe(sec);
+  })();
+
   // ---- Inside the app: a self-playing tour. Each step has "beats": the ring + finger glide to the next thing,
   //      the call-out types a new message, and the phone does something (swipe, tap a day, pick a slice) ----
   (() => {
@@ -66,9 +107,9 @@
     const dayEl = (n) => cells.find((c) => c.firstChild && c.firstChild.textContent.trim() === String(n));
     const calSub = q(2, ".ts-sheet > .ts-sub");
     const DAYS = {
-      6:  { n: "Spotify", w: "Sun 6 Dec \u00b7 in 2 days", p: "\u20b91,005", t: "#E4F1E8", d: "#2F6B45", c: "#1DB954", l: "spotify" },
-      9:  { n: "Claude", w: "Wed 9 Dec \u00b7 in 5 days", p: "\u20b91,999", t: "#F6E6DC", d: "#A4512F", c: "#D97757", l: "claude" },
-      18: { n: "YouTube Premium", w: "Fri 18 Dec \u00b7 in 14 days", p: "\u20b9149", t: "#F8E7E3", d: "#C2574A", c: "#FF0000", l: "youtube" }
+      6:  { n: "Spotify", w: "Sun 6 Dec \u00b7 in 2 days", p: FX.text("\u20b9139"), t: "#E4F1E8", d: "#2F6B45", c: "#1DB954", l: "spotify" },
+      9:  { n: "Claude", w: "Wed 9 Dec \u00b7 in 5 days", p: FX.text("\u20b91,999"), t: "#F6E6DC", d: "#A4512F", c: "#D97757", l: "claude" },
+      18: { n: "YouTube Premium", w: "Fri 18 Dec \u00b7 in 14 days", p: FX.text("YouTube \u20b9149").slice(8), t: "#F8E7E3", d: "#C2574A", c: "#FF0000", l: "youtube" }
     };
     const selectDay = (n, instant) => {
       const d = DAYS[n];
@@ -83,7 +124,7 @@
     const donut = q(4, ".ts-donut"), circles = [...donut.querySelectorAll("circle")];
     const mid = donut.querySelector(".mid"), midT = [mid.children[0], mid.children[1], mid.children[2]];
     const MID0 = midT.map((e) => e.textContent);
-    const setMid = (a) => a.forEach((v, k) => { midT[k].textContent = v; });
+    const setMid = (a) => a.forEach((v, k) => { midT[k].textContent = FX.text(v); });
     const pickSlice = (k, label) => { donut.classList.add("pick"); circles.forEach((c, j) => c.classList.toggle("sel", j === k)); setMid(label); };
     // where a slice sits on the ring: from its dash length + offset
     const slicePoint = (k) => {
@@ -112,7 +153,7 @@
       ],
       [ // Subscriptions
         { el: ".ts-sub.hot", t: "Apps you stopped opening", d: "Anything not opened for 50 days or more is listed here, with what it costs." },
-        { el: ":scope > :nth-child(2)", pad: 7, t: "What you pay in all", d: "All 7 subscriptions add up to \u20b93,521 a month in the sample." },
+        { el: ":scope > :nth-child(2)", pad: 7, t: "What you pay in all", d: "All 7 subscriptions add up to \u20b92,655 a month in the sample." },
         { el: ":scope > :nth-child(4)", t: "Apps you still open", d: "Apps you still open are kept in a separate list, so the two groups are easy to tell apart." }
       ],
       [ // Calendar
@@ -128,8 +169,8 @@
       ],
       [ // Insights
         { el: ".ts-bars .hot", t: "Tap a bar", d: "Each bar is one month. Tap a bar, then a slice, to see where the money went." },
-        { slice: 1, t: "Tap a slice", d: "Claude is the biggest slice: \u20b91,999 of the \u20b93,521 a month.", run: () => later(950, () => pickSlice(1, ["CLAUDE", "\u20b91,999", "a month"])) },
-        { slice: 2, t: "Next slice", d: "Spotify comes next, at \u20b91,005 a month.", run: () => later(950, () => pickSlice(2, ["SPOTIFY", "\u20b91,005", "a month"])) }
+        { slice: 1, t: "Tap a slice", d: "Claude is the biggest slice: \u20b91,999 of the \u20b92,655 a month.", run: () => later(950, () => pickSlice(1, ["CLAUDE", "\u20b91,999", "a month"])) },
+        { slice: 2, t: "Next slice", d: "Spotify takes \u20b9139 a month.", run: () => later(950, () => pickSlice(2, ["SPOTIFY", "\u20b9139", "a month"])) }
       ],
       [ // Profile
         { el: (s) => s.querySelectorAll(".ts-item")[0], t: "Gmail check", d: "Shows when Foxbell last checked your Gmail. In the sample that was 2 days ago." },
@@ -186,7 +227,7 @@
     // call-out = chat message: dots first, then the words
     const message = (t, d, instant) => {
       clearTimeout(card._t);
-      const apply = () => { cT.textContent = t; words(cD, d); card.classList.remove("typing"); if (lastBeat) setCy(lastBeat); };
+      const apply = () => { cT.textContent = t; words(cD, FX.text(d)); card.classList.remove("typing"); if (lastBeat) setCy(lastBeat); };
       if (instant || !auto) { apply(); return; }
       card.classList.add("typing");
       card._t = setTimeout(apply, 560);
@@ -206,15 +247,7 @@
     const count = (scr) => scr.querySelectorAll(".cnt").forEach((el) => {
       const to = +el.dataset.to;
       cancelAnimationFrame(el._r);
-      if (reduce) { el.textContent = "\u20b9" + nf.format(to); return; }
-      el.textContent = "\u20b90";
-      const t0 = performance.now() + 300, dur = 1100;
-      const tick = (now) => {
-        const p = Math.max(0, Math.min((now - t0) / dur, 1));
-        el.textContent = "\u20b9" + nf.format(Math.round(to * (1 - Math.pow(1 - p, 4))));
-        if (p < 1) el._r = requestAnimationFrame(tick);
-      };
-      el._r = requestAnimationFrame(tick);
+      el.textContent = FX.money(to);
     });
 
     // put a screen back to its starting state
@@ -414,17 +447,8 @@
   }
 
   // ---- Number helper: tween any element's ₹ amount ----
-  const tween = (el, to, { from = 0, delay = 0, dur = 1300 } = {}) => {
-    clearTimeout(el._t); cancelAnimationFrame(el._r);
-    el._t = setTimeout(() => {
-      const t0 = performance.now();
-      const tick = (now) => {
-        const p = Math.max(0, Math.min((now - t0) / dur, 1));
-        el.textContent = "₹" + fmt.format(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 4))));
-        if (p < 1) el._r = requestAnimationFrame(tick);
-      };
-      el._r = requestAnimationFrame(tick);
-    }, delay);
+  const tween = (el, to) => {
+    el.textContent = FX.money(to);
   };
 
   // ---- Interactive spend chart (works with or without motion) ----
@@ -434,10 +458,10 @@
   const othersList = document.getElementById("others");
   const rows = [...document.querySelectorAll(".spend .srow")];
   const segs = [...document.querySelectorAll(".spend .stack i")];
-  const TOTAL = 42253, DEFAULT_LABEL = label ? label.textContent : "";
+  const TOTAL = FX.cur === "USD" ? 906.51 : 31861, DEFAULT_LABEL = label ? label.textContent : "";
   let shown = TOTAL, sel = null;
   const setFig = (to) => {
-    if (reduce) { fig.textContent = "₹" + fmt.format(to); shown = to; return; }
+    if (reduce) { fig.textContent = FX.money(to); shown = to; return; }
     tween(fig, to, { from: shown, dur: 800 }); shown = to;
   };
   const select = (k) => {
@@ -497,10 +521,23 @@
         .map((w) => `<span class="w" aria-hidden="true"><span style="--k:${wk++}">${w}</span></span>`).join(" ");
     });
 
+    const heroTween = (el, to, { from = 0, delay = 0, dur = 1300 } = {}) => {
+      clearTimeout(el._t); cancelAnimationFrame(el._r);
+      el._t = setTimeout(() => {
+        const t0 = performance.now();
+        const tick = (now) => {
+          const p = Math.max(0, Math.min((now - t0) / dur, 1));
+          el.textContent = "₹" + fmt.format(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 4))));
+          if (p < 1) el._r = requestAnimationFrame(tick);
+        };
+        el._r = requestAnimationFrame(tick);
+      }, delay);
+    };
+
     // Hero numbers count up (on load, and again whenever the hero returns to view)
     const heroNums = [document.querySelector(".rupee"), ...[...document.querySelectorAll(".facts b")].filter((b) => b.textContent.includes("₹"))].filter(Boolean);
     heroNums.forEach((el) => { el.dataset.n = el.textContent.replace(/[^\d]/g, ""); el.textContent = "₹0"; });
-    const runHero = () => heroNums.forEach((el, i) => tween(el, +el.dataset.n, { delay: (i ? 800 + i * 120 : 900) }));
+    const runHero = () => heroNums.forEach((el, i) => heroTween(el, +el.dataset.n, { delay: (i ? 800 + i * 120 : 900) }));
     runHero();
     let heroGone = false;
     if (hero) new IntersectionObserver((entries) => entries.forEach((e) => {
@@ -526,14 +563,14 @@
     tiles.forEach((t, i) => t.style.setProperty("--i", i));
     rows.forEach((r, i) => r.style.setProperty("--i", i));
 
-    if (fig) fig.textContent = "₹0";
+    if (fig) fig.textContent = FX.money(0);
     const targets = document.querySelectorAll(".rv, .charge, .sum, .sheet, .tile, .srow, .spend-total, .fstep");
     // December table: amounts count up, the days-left chip counts down
     const rowFx = (t) => {
       const i = +t.style.getPropertyValue("--i") || 0, delay = i * 90 + 250;
       const amt = t.querySelector(".amt, .sum span:last-child") || t.querySelector("span:last-child");
-      if (t.matches(".sum")) { const el = t.querySelector("span:last-child"); el.dataset.n = el.dataset.n || el.textContent.replace(/\D/g, ""); el.textContent = "₹0"; tween(el, +el.dataset.n, { delay, dur: 1500 }); return; }
-      if (amt) { amt.dataset.n = amt.dataset.n || amt.textContent.replace(/\D/g, ""); amt.textContent = "₹0"; tween(amt, +amt.dataset.n, { delay, dur: 1100 }); }
+      if (t.matches(".sum")) { const el = t.querySelector("span:last-child"); el.dataset.n = el.dataset.n || el.textContent.replace(/[^\d.]/g, ""); el.textContent = FX.money(0); tween(el, +el.dataset.n, { delay, dur: 1500 }); return; }
+      if (amt) { amt.dataset.n = amt.dataset.n || amt.textContent.replace(/[^\d.]/g, ""); amt.textContent = FX.money(0); tween(amt, +amt.dataset.n, { delay, dur: 1100 }); }
       const chip = t.querySelector(".chip");
       if (chip) {
         chip.dataset.n = chip.dataset.n || chip.textContent.replace(/\D/g, "");
@@ -544,15 +581,8 @@
     };
 
     // Sample head: the three numbers count up as the card arrives
-    const statFx = (t) => t.querySelectorAll("b[data-n]").forEach((b, k) => {
-      const end = +b.dataset.n, cur = b.hasAttribute("data-cur"), dur = cur ? 1500 : 900;
-      const show = (v) => { b.textContent = (cur ? "₹" : "") + fmt.format(v); };
-      clearTimeout(b._t); cancelAnimationFrame(b._r); show(0);
-      b._t = setTimeout(() => {
-        const t0 = performance.now();
-        const tick = (now) => { const p = Math.min((now - t0) / dur, 1); show(Math.round(end * (1 - Math.pow(1 - p, 4)))); if (p < 1) b._r = requestAnimationFrame(tick); };
-        b._r = requestAnimationFrame(tick);
-      }, 420 + k * 140);
+    const statFx = (t) => t.querySelectorAll("b[data-n]").forEach((b) => {
+      b.textContent = b.hasAttribute("data-cur") ? FX.money(+b.dataset.n) : fmt.format(+b.dataset.n);
     });
 
     // Replays: enter -> animate in, fully out of view -> reset, so scrolling either way re-triggers
@@ -565,15 +595,15 @@
           if (t.matches(".sh-stats")) statFx(t);
           if (t.matches(".tile")) {
             const n = t.querySelector(".tile-amt b");
-            if (n) { const d = n.dataset.n || (n.dataset.n = n.textContent.replace(/\D/g, "")); n.textContent = "₹0"; tween(n, +d, { delay: +t.style.getPropertyValue("--i") * 90 + 300, dur: 1200 }); }
-            const sum = t.querySelector("#tlsum"); if (sum) { sum.textContent = "₹0"; tween(sum, 3607, { delay: 700, dur: 2200 }); }
+            if (n) { const d = n.dataset.n || (n.dataset.n = n.textContent.replace(/[^\d.]/g, "")); n.textContent = FX.money(0); tween(n, +d, { delay: +t.style.getPropertyValue("--i") * 90 + 300, dur: 1200 }); }
+            const sum = t.querySelector("#tlsum"); if (sum) { sum.textContent = FX.money(0); tween(sum, FX.cur === "USD" ? 118.95 : 2741, { delay: 700, dur: 2200 }); }
             const ud = t.querySelector(".uring b"); if (ud) { let v = 0, end = +ud.dataset.n; ud.textContent = 0; clearInterval(ud._i); setTimeout(() => { ud._i = setInterval(() => { v += 2; ud.textContent = Math.min(v, end); if (v >= end) clearInterval(ud._i); }, 30); }, 600); }
           }
           if (t.matches(".fstep")) { const n = t.querySelector(".ring b"); if (n) { const end = +n.dataset.n; let v = end + 7; n.textContent = v; clearInterval(n._i); setTimeout(() => { n._i = setInterval(() => { v--; n.textContent = v; if (v <= end) clearInterval(n._i); }, 190); }, 500); } }
-          if (t.matches(".spend-total") && !sel) { shown = 0; fig.textContent = "₹0"; tween(fig, TOTAL, { delay: 150, dur: 1600 }); shown = TOTAL; }
+          if (t.matches(".spend-total") && !sel) { tween(fig, TOTAL); shown = TOTAL; }
         } else if (e.intersectionRatio === 0 && t.classList.contains("in")) {
           t.classList.remove("in");
-          if (t.matches(".spend-total") && !sel) { clearTimeout(fig._t); cancelAnimationFrame(fig._r); fig.textContent = "₹0"; }
+          
         }
       });
     }, { threshold: [0, 0.18], rootMargin: "0px 0px -6% 0px" });
